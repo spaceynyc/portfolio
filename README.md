@@ -2,7 +2,7 @@
 
 Portfolio of Steven Richardson (Space), live at [spaceynyc.dev](https://spaceynyc.dev).
 
-Built with [Astro](https://astro.build) and React islands. Static output, deployed on Vercel.
+Built with [Astro](https://astro.build) and plain [three.js](https://threejs.org). Static output, deployed on Vercel.
 
 ## Run
 
@@ -20,17 +20,19 @@ npm run preview   # serve dist/
 - `src/content/work/*.md` — project content. Frontmatter holds title, number, year, kind, tech, colour, links and screenshot; the body is the story.
 - `src/pages/hermes-sms/`, `privacy/`, `terms/` — SMS-compliance pages. Their copy backs a carrier-registered program; edit with care and keep the wording intact.
 - `src/components/` — Astro components for each section plus header, footer, icons and lettering.
-- `src/islands/` — the only client-side JavaScript:
-  - `HeroSculpture.tsx` — the chrome cube sculpture, orbit ring and sparkles, rendered live with React Three Fiber. Falls back to a poster without WebGL and freezes under reduced motion.
-  - `ServiceIcons.tsx` — the four Blender service sculptures in one shared canvas; they rotate while hovered.
-  - `LabShader.tsx` — the fragment shader behind the Lab section. Pauses off-screen.
+- `src/lib/` — the client-side graphics. Everything reflects one shared light studio, so a change there relights the whole site:
+  - `chrome.ts` — the studio (GLSL) and the function that inflates flat lettering into chrome. Test: `node --test src/lib/chrome.test.ts`.
+  - `hero-scene.ts` — cubes, orbit ring, stars and title. Falls back to `hero-poster.webp` without WebGL.
+  - `chrome-type.ts` — turns any `[data-chrome]` word into live chrome. Use `<Chrome text="..." />` in pages.
+  - `metal.ts` — the liquid metal behind the Lab. `services-scene.ts` — the four sculptures. `sculpture.ts` — shared parts.
 - `src/lettering/` — the original traced "Ideas in Orbit", "Featured Work" and "What We Do" lettering, refilled with a shared chrome gradient.
-- `src/styles/tokens.css` — colours, type scale, spacing and fonts. `global.css` holds base styles, buttons and the scroll-driven reveal animation.
+- `src/styles/tokens.css` — colours, type scale, spacing and fonts. `global.css` holds base styles, buttons and chrome text.
 - `public/assets/` — self-hosted fonts (Neuropol, CC0; Inter, OFL), logo, sculpture models and posters. `public/screenshots/` — project thumbnails.
 - `blender/` — source files for the sculptures. Not deployed.
 
 ## Notes
 
 - Routes use trailing slashes (`trailingSlash: 'always'` in `astro.config.mjs`, mirrored by `vercel.json`).
-- Motion respects `prefers-reduced-motion`: the sculpture holds still, the shader renders once, the marquee stops.
+- Motion respects `prefers-reduced-motion`: the scenes hold still, the metal renders once, the foil tape stops.
+- Scroll-driven CSS uses `animation-name` etc., never the `animation` shorthand: the production minifier merges the timeline into it and browsers then drop the rule.
 - No analytics, no external font or script requests.

@@ -26,6 +26,11 @@
   --chrome-hi: #ffffff;
   --chrome-lo: #8e8fa1;
   --glow: 0 0 24px #8b5dff33;
+  --blue: #5b6cff;
+  /* Polished edge: bright, dark, bright again, the way a bevel catches a room */
+  --rim: linear-gradient(115deg, #fff 0%, #8f92b8 18%, #3a3b52 38%, #6a6fd8 58%, #e6e4ff 78%, #7a7c9c 100%);
+  --metal: linear-gradient(178deg, #fff 0%, #dcdcec 34%, #9b9cb6 50%, #cfcfe6 56%, #f4f3ff 82%, #b9b4dd 100%);
+  --foil: linear-gradient(100deg, #b9b4ff, #8fc7ff 18%, #d9f1ff 30%, #c9a6ff 46%, #ffc4ec 58%, #9db4ff 74%, #c8fff0 86%, #b9b4ff);
 
   --font-display: Neuropol, 'Arial Black', sans-serif;
   --font-body: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -34,13 +39,13 @@
   --max: 1440px;
   --header-h: 84px;
 
-  --t-xs: 0.6875rem;
-  --t-sm: 0.8125rem;
+  --t-xs: 0.75rem;
+  --t-sm: 0.875rem;
   --t-base: 1rem;
   --t-lg: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
   --t-xl: clamp(1.5rem, 1.1rem + 1.4vw, 2.5rem);
-  --t-2xl: clamp(2.25rem, 1.4rem + 3.4vw, 5rem);
-  --t-3xl: clamp(2.75rem, 1.2rem + 6.5vw, 8.5rem);
+  --t-2xl: clamp(2rem, 0.9rem + 4.6vw, 5.5rem);
+  --t-3xl: clamp(1.9rem, 0.55rem + 7vw, 8.5rem);
 
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);

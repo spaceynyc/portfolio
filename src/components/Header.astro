@@ -19,14 +19,16 @@ import { nav } from '../data/site';
 <style>
   .site-header {
     position: sticky; top: 0; z-index: 50; height: var(--header-h);
-    border-bottom: 1px solid transparent; transition: border-color .3s, background .3s, backdrop-filter .3s;
+    background: linear-gradient(#050607c7, transparent); transition: background .3s, backdrop-filter .3s;
   }
-  .site-header[data-scrolled] { border-color: var(--line); background: #05060799; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  /* One lit hairline, as if the light source sits above the page */
+  .site-header::after { content: ''; position: absolute; inset: auto 0 0; height: 1px; background: linear-gradient(90deg, transparent, #ffffff80 18%, #ffffff26 40%, #5b6cff80 74%, transparent); opacity: .5; pointer-events: none; }
+  .site-header[data-scrolled] { background: #050607b8; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
   .header-row { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
   .brand img { width: 168px; height: auto; transform: scaleY(.78); transform-origin: left center; filter: drop-shadow(0 0 10px #8b5dff33); }
   .main-nav { display: flex; align-items: center; gap: clamp(20px, 3vw, 44px); }
-  .main-nav a:not(.pill) { font-size: var(--t-sm); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); position: relative; padding: 6px 0; }
-  .main-nav a:not(.pill)::after { content: ''; position: absolute; left: 0; right: 100%; bottom: 0; height: 1px; background: var(--lavender); transition: right .3s var(--ease-out); }
+  .main-nav a:not(.pill) { font-size: 0.9375rem; color: var(--ink); position: relative; padding: 6px 0; }
+  .main-nav a:not(.pill)::after { content: ''; position: absolute; left: 0; right: 100%; bottom: 0; height: 1.5px; background: var(--foil); transition: right .3s var(--ease-out); }
   .main-nav a:not(.pill):hover::after { right: 0; }
   .create { margin-left: 8px; }
   .menu-toggle { display: none; width: 44px; height: 44px; flex-direction: column; justify-content: center; align-items: center; gap: 7px; }
@@ -44,7 +46,7 @@ import { nav } from '../data/site';
     .site-header[data-open] .main-nav { opacity: 1; transform: none; pointer-events: auto; }
     .site-header[data-open] .menu-toggle span:first-child { transform: translateY(4.25px) rotate(45deg); }
     .site-header[data-open] .menu-toggle span:last-child { transform: translateY(-4.25px) rotate(-45deg); }
-    .site-header[data-open] { background: var(--bg); border-color: var(--line); }
+    .site-header[data-open] { background: var(--bg); }
   }
 </style>
 

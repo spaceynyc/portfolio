@@ -1,0 +1,6 @@
+---
+// Heading text that becomes live chrome. Each word is its own piece so lines can wrap anywhere.
+interface Props { text: string }
+const words = Astro.props.text.split(' ');
+---
+{words.map((w, i) => <Fragment>{i > 0 && ' '}<span class="chrome-text chrome-word" data-chrome>{w}</span></Fragment>)}

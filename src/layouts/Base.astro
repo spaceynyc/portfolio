@@ -54,5 +54,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     {!noChrome && <Header />}
     <main id="main"><slot /></main>
     {!noChrome && <Footer />}
+    <script>
+      const words = [...document.querySelectorAll<HTMLElement>('[data-chrome]')];
+      if (words.length) Promise.all([import('../lib/chrome-type'), document.fonts.ready]).then(([m]) => m.mountChromeType(words));
+    </script>
   </body>
 </html>

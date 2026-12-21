@@ -1,30 +1,50 @@
 ---
-import ServiceIcons from '../islands/ServiceIcons';
 import Lettering from './Lettering.astro';
 import { services } from '../data/tech';
 ---
-<section id="services" class="section services" aria-labelledby="services-title">
+<section id="services" class="services" aria-labelledby="services-title">
   <div class="container">
-    <div class="services-head reveal">
-      <h2 id="services-title"><span class="sr-only">What we do</span><Lettering name="services" class="services-lettering" /></h2>
-      <p class="kicker">Four ways ideas leave the ground</p>
+    <div class="services-head">
+      <h2 id="services-title"><span class="sr-only">What we do</span><Lettering name="services" live /></h2>
+      <p>Four ways ideas leave the ground</p>
     </div>
-    <ServiceIcons client:visible services={services} />
+    <div class="orbit" data-orbit>
+      <ul>
+        {services.map((s) => (
+          <li>
+            <span class="slot" data-piece={s.id} style={`--still:url(/assets/${s.id}-icon.png)`}></span>
+            <h3 class="display">{s.title}</h3>
+            <p>{s.line.replace('\n', ' ')}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
   </div>
 </section>
 
-<style is:global>
-  .services-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; margin-bottom: clamp(24px, 4vw, 48px); }
-  .services-head h2 { width: min(100%, 420px); }
-  .services-grid { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-  .service { display: grid; gap: 12px; padding: 32px 24px 36px; border-right: 1px solid var(--line); position: relative; transition: background .3s; }
-  .service:last-of-type { border-right: 0; }
-  .service:hover { background: linear-gradient(180deg, #8b5dff10, transparent); }
-  .service-art { display: block; width: 100%; aspect-ratio: 1; max-width: 220px; background-size: contain; background-repeat: no-repeat; background-position: center; filter: drop-shadow(0 12px 24px #00000088); }
-  .service[data-hovered="true"] .service-art { filter: drop-shadow(0 12px 28px #8b5dff55); }
-  .service-copy { display: grid; gap: 6px; }
-  .service-title { font-family: var(--font-display); text-transform: uppercase; font-size: var(--t-sm); letter-spacing: .14em; color: var(--ink); }
-  .service-line { font-size: var(--t-sm); color: var(--muted); line-height: 1.5; }
-  .services-grid canvas { display: block; }
-  @media (max-width: 900px) { .services-grid { grid-template-columns: repeat(2, 1fr); } .service:nth-of-type(2) { border-right: 0; } .service:nth-of-type(-n+2) { border-bottom: 1px solid var(--line); } .service-art { max-width: 160px; } }
+<style>
+  .services { padding-block: clamp(72px, 9vw, 130px); overflow-x: clip; }
+  .services-head { display: flex; align-items: end; justify-content: space-between; gap: 20px 48px; flex-wrap: wrap; }
+  .services-head h2 { width: min(100%, 600px); }
+  .services-head p { color: var(--ink-2); font-size: var(--t-lg); }
+  .orbit { position: relative; margin-top: clamp(24px, 4vw, 56px); }
+  .orbit :global(canvas) { position: absolute; inset: 0; pointer-events: none; filter: drop-shadow(0 0 22px #6a5cff66); }
+  ul { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px 24px; position: relative; z-index: 1; }
+  li { text-align: center; display: grid; justify-items: center; align-content: start; gap: 8px; }
+  .slot { width: 100%; aspect-ratio: 1 / .92; }
+  .orbit[data-still] .slot { background: var(--still) center / contain no-repeat; }
+  h3 { font-size: clamp(1.05rem, .8rem + .9vw, 1.6rem); color: #fff; }
+  li p { color: var(--ink-2); max-width: 22ch; line-height: 1.5; text-wrap: balance; }
+  @media (max-width: 900px) { ul { grid-template-columns: 1fr 1fr; } }
 </style>
+
+<script>
+  const orbit = document.querySelector<HTMLElement>('[data-orbit]')!;
+  new IntersectionObserver(([e], io) => {
+    if (!e.isIntersecting) return;
+    io.disconnect();
+    import('../lib/services-scene')
+      .then((m) => m.mountServices(orbit, [...orbit.querySelectorAll<HTMLElement>('[data-piece]')]))
+      .catch(() => { orbit.dataset.still = ''; });
+  }, { rootMargin: '600px' }).observe(orbit);
+</script>

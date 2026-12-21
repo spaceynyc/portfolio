@@ -2,6 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Icons from '../../components/Icons.astro';
+import Chrome from '../../components/Chrome.astro';
 import Cover from '../../components/Cover.astro';
 import { kinds, site } from '../../data/site';
 
@@ -22,12 +23,10 @@ const canEmbed = d.embed && d.link;
     <div class="container">
       <nav class="crumbs" aria-label="Breadcrumb">
         <a href="/#work"><Icons name="arrow-left" /> Work</a>
-        <span class="mono">{d.number} / {String(total).padStart(2, '0')}</span>
+        <span class="mono">{d.number} of {total}</span>
       </nav>
       <header class="project-head">
-        <p class="kicker">{kinds[d.kind]} <span class="mono">/ {d.year}</span></p>
-        <h1 class="display chrome-text">{d.title}</h1>
-        <p class="lead">{d.blurb}</p>
+        <h1 class="display"><Chrome text={d.title} /></h1>
         <div class="actions">
           {d.link ? (
             <a class="pill" href={d.link} target="_blank" rel="noopener noreferrer">{project.id === 'aeroeden' ? 'Explore AEROEDEN' : 'Launch live'} <Icons name="arrow-up-right" /></a>
@@ -57,55 +56,54 @@ const canEmbed = d.embed && d.link;
 
       <div class="body-grid">
         <aside class="meta">
-          <div><h2 class="kicker">Built with</h2><ul class="tags">{d.tech.map((t) => <li>{t}</li>)}</ul></div>
-          <div><h2 class="kicker">Kind</h2><p>{kinds[d.kind]}</p></div>
-          <div><h2 class="kicker">Year</h2><p class="mono">{d.year}</p></div>
-          {d.link && <div><h2 class="kicker">Live</h2><p><a class="meta-link" href={d.link} target="_blank" rel="noopener noreferrer">{new URL(d.link).host}</a></p></div>}
+          <div><h2>Built with</h2><ul class="tags">{d.tech.map((t) => <li>{t}</li>)}</ul></div>
+          <div><h2>Kind</h2><p>{kinds[d.kind]}</p></div>
+          <div><h2>Year</h2><p class="mono">{d.year}</p></div>
+          {d.link && <div><h2>Live</h2><p><a class="meta-link" href={d.link} target="_blank" rel="noopener noreferrer">{new URL(d.link).host}</a></p></div>}
         </aside>
         <div class="prose"><Content /></div>
       </div>
 
       <nav class="pager" aria-label="More work">
-        <a class="pager-link" href={`/work/${prev.id}/`} rel="prev"><span class="kicker">Previous</span><span class="display">{prev.data.title}</span></a>
-        <a class="pager-link next" href={`/work/${next.id}/`} rel="next"><span class="kicker">Next</span><span class="display">{next.data.title}</span></a>
+        <a class="pager-link" href={`/work/${prev.id}/`} rel="prev"><span class="pager-dir">Previous</span><span class="display">{prev.data.title}</span></a>
+        <a class="pager-link next" href={`/work/${next.id}/`} rel="next"><span class="pager-dir">Next</span><span class="display">{next.data.title}</span></a>
       </nav>
     </div>
   </article>
 </Base>
 
 <style>
-  .project { padding-block: clamp(24px, 4vw, 48px) 0; }
-  .crumbs { display: flex; justify-content: space-between; align-items: center; font-size: var(--t-xs); letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
-  .crumbs a { display: inline-flex; align-items: center; gap: 8px; } .crumbs svg { width: 16px; height: 16px; } .crumbs a:hover { color: var(--lavender); }
-  .project-head { display: grid; gap: 24px; justify-items: start; padding-block: clamp(40px, 6vw, 88px) clamp(32px, 4vw, 56px); max-width: 980px; }
-  .project-head h1 { font-size: var(--t-3xl); overflow-wrap: anywhere; }
-  .lead { font-size: var(--t-lg); color: var(--ink-2); line-height: 1.6; max-width: 62ch; }
-  .actions { display: flex; gap: 14px; flex-wrap: wrap; }
-  .actions svg { width: 18px; height: 18px; }
-  .media { margin: 0; display: grid; gap: 14px; }
-  .media-frame { position: relative; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: #090c12; aspect-ratio: 16 / 9; box-shadow: 0 40px 100px -40px color-mix(in srgb, var(--project-color) 40%, transparent); }
+  .project { padding-block: clamp(20px, 3vw, 36px) 0; position: relative; isolation: isolate; }
+  .project::before { content: ''; position: absolute; inset: calc(-1 * var(--header-h)) 0 auto; height: 1100px; z-index: -1; background: radial-gradient(50% 50% at 70% 34%, color-mix(in srgb, var(--project-color) 26%, transparent), transparent), radial-gradient(45% 45% at 18% 55%, #5b6cff2b, transparent); mask: linear-gradient(#000 40%, transparent); }
+  .crumbs { display: flex; justify-content: space-between; align-items: center; font-size: var(--t-sm); color: var(--ink-2); }
+  .crumbs a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; } .crumbs :global(svg) { width: 18px; height: 18px; } .crumbs a:hover { color: #fff; }
+  .project-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 28px 48px; padding-block: clamp(36px, 5vw, 76px) clamp(28px, 3.4vw, 48px); }
+  .project-head h1 { font-size: var(--t-3xl); }
+  .actions { display: flex; gap: 14px; flex-wrap: wrap; padding-bottom: 12px; }
+  .actions :global(svg) { width: 18px; height: 18px; }
+  .media { margin: 0; display: grid; gap: 18px; }
+  .media-frame { view-transition-name: cover; position: relative; border: 1.5px solid transparent; border-radius: 18px; overflow: hidden; background: linear-gradient(#07080d, #07080d) padding-box, var(--rim) border-box; aspect-ratio: 16 / 9; box-shadow: 0 50px 120px -40px color-mix(in srgb, var(--project-color) 60%, transparent), 0 0 80px -30px #7d6cff; }
   .media-frame :global(img), .media-frame :global(.cover) { width: 100%; height: 100%; object-fit: cover; object-position: top; }
   .embed { position: absolute; inset: 0; background: #000; }
   .embed iframe { width: 100%; height: 100%; border: 0; }
   .media-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-  .open-new { font-size: var(--t-xs); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); display: inline-flex; align-items: center; gap: 8px; }
-  .open-new svg { width: 14px; height: 14px; } .open-new:hover { color: var(--lavender); }
-  .body-grid { display: grid; grid-template-columns: 260px 1fr; gap: clamp(32px, 6vw, 96px); padding-block: clamp(48px, 7vw, 100px); }
-  .meta { display: grid; gap: 28px; align-content: start; position: sticky; top: calc(var(--header-h) + 24px); }
-  .meta h2 { margin-bottom: 10px; font-weight: 400; }
-  .meta p { color: var(--ink-2); }
-  .meta-link { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--line-2); } .meta-link:hover { color: var(--lavender); }
-  .tags { display: flex; flex-wrap: wrap; gap: 8px; }
-  .tags li { font-size: var(--t-xs); letter-spacing: .1em; text-transform: uppercase; padding: 8px 12px; border: 1px solid var(--line-2); border-radius: 999px; color: var(--ink-2); }
-  .prose { font-size: var(--t-lg); line-height: 1.7; color: var(--ink-2); max-width: 64ch; }
+  .open-new { font-size: var(--t-sm); color: var(--ink-2); display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+  .open-new :global(svg) { width: 16px; height: 16px; } .open-new:hover { color: #fff; }
+  .body-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: clamp(32px, 7vw, 120px); padding-block: clamp(48px, 7vw, 104px); }
+  .prose { order: -1; font-size: clamp(1.25rem, 1rem + 1.1vw, 1.85rem); line-height: 1.5; color: var(--ink); text-wrap: pretty; }
   .prose :global(p + p) { margin-top: 1.2em; }
-  .pager { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line); }
-  .pager-link { display: grid; gap: 10px; padding: 36px 0; transition: color .25s; }
-  .pager-link .display { font-size: clamp(1.2rem, 1rem + 1.4vw, 2rem); color: var(--ink); }
-  .pager-link.next { text-align: right; justify-items: end; border-left: 1px solid var(--line); }
-  .pager-link.next .kicker { flex-direction: row-reverse; }
-  .pager-link:hover .display { color: var(--lavender); }
-  @media (max-width: 900px) { .body-grid { grid-template-columns: 1fr; } .meta { position: static; grid-template-columns: repeat(2, 1fr); } .pager { grid-template-columns: 1fr; } .pager-link.next { border-left: 0; border-top: 1px solid var(--line); } }
+  .meta { display: grid; align-content: start; }
+  .meta > div { display: grid; grid-template-columns: 6.5rem 1fr; gap: 16px; padding: 16px 0; border-top: 1px solid var(--line-2); }
+  .meta h2 { font-size: var(--t-sm); font-weight: 400; color: var(--muted); line-height: 1.6; }
+  .meta p, .tags { color: var(--ink); overflow-wrap: anywhere; }
+  .meta-link { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--line-2); } .meta-link:hover { text-decoration-color: var(--lavender); }
+  .pager { display: grid; grid-template-columns: 1fr 1fr; border-top: 1.5px solid; border-image: var(--rim) 1; }
+  .pager-link { display: grid; gap: 8px; padding: 32px 0; align-content: start; }
+  .pager-dir { font-size: var(--t-sm); color: var(--muted); }
+  .pager-link .display { font-size: clamp(1.2rem, .9rem + 1.8vw, 2.4rem); color: var(--ink-2); transition: color .25s; }
+  .pager-link:hover .display { color: #fff; }
+  .pager-link.next { text-align: right; justify-items: end; }
+  @media (max-width: 900px) { .project-head, .body-grid { grid-template-columns: 1fr; } .media-frame { aspect-ratio: 16 / 11; } }
 </style>
 
 <script>

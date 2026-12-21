@@ -16,7 +16,8 @@ const work = defineCollection({
     featured: z.boolean().default(false),
     link: z.string().url().optional(),
     github: z.string().url().optional(),
-    image: z.string().optional(),
+    image: z.string().optional(), // screenshot
+    art: z.string().optional(), // rendered cover, for projects with nothing to screenshot
     embed: z.boolean().default(false),
   }),
 });

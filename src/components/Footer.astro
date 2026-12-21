@@ -4,6 +4,7 @@ import Icons from './Icons.astro';
 const year = new Date().getFullYear();
 ---
 <footer class="site-footer">
+  <div class="horizon" aria-hidden="true"></div>
   <div class="container footer-grid">
     <a class="footer-brand" href="/" aria-label="Spaceynyc home"><img src="/assets/logo.png" alt="Spaceynyc" width="1774" height="887" loading="lazy" /></a>
     <p class="footer-motto">{site.motto}</p>
@@ -24,19 +25,27 @@ const year = new Date().getFullYear();
 </footer>
 
 <style>
-  .site-footer { border-top: 1px solid var(--line); margin-top: clamp(40px, 8vw, 120px); }
+  /* The page ends on a planet: a lit limb, then the footer on its night side */
+  .site-footer { position: relative; margin-top: 120px; padding-top: clamp(90px, 11vw, 170px); }
+  .horizon { --r: max(1500px, 125vw); --glint: 34%; position: absolute; inset: -220px 0 0; z-index: -1; pointer-events: none; background:
+    linear-gradient(90deg, var(--bg), transparent 34%, transparent 66%, var(--bg)),
+    radial-gradient(ellipse var(--glint) 4px at 50% 221px, #fff, transparent),
+    radial-gradient(circle at 50% calc(220px + var(--r)), #05060a 0, #06060d calc(var(--r) - 110px), #15133a calc(var(--r) - 18px), #a9a6ff calc(var(--r) - 2px), #f4f3ff var(--r), #7d6cff80 calc(var(--r) + 5px), #5b4bff33 calc(var(--r) + 50px), #4a3bff10 calc(var(--r) + 120px), transparent calc(var(--r) + 215px)),
+    radial-gradient(ellipse 36vw 11vw at 50% 220px, #cfc8ffcc, #7d6cff59 40%, transparent); }
+  /* The glint is flat, so past phone width it peels off the curve and reads as a second line */
+  @media (min-width: 600px) { .horizon { --glint: 0px; } }
   .footer-grid {
     display: grid; grid-template-columns: 1fr auto; grid-template-areas: 'brand motto' 'nav nav' 'socials copy';
     align-items: center; gap: 28px 24px; padding-block: 48px;
   }
   .footer-brand { grid-area: brand; } .footer-brand img { width: 150px; height: auto; transform: scaleY(.78); transform-origin: left center; }
-  .footer-motto { grid-area: motto; font-size: var(--t-xs); letter-spacing: .28em; text-transform: uppercase; color: var(--muted); text-align: right; }
-  .footer-nav { grid-area: nav; display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; font-size: var(--t-sm); letter-spacing: .1em; text-transform: uppercase; }
+  .footer-motto { grid-area: motto; font-size: var(--t-xs); letter-spacing: .24em; text-transform: uppercase; color: var(--ink-2); text-align: right; }
+  .footer-nav { grid-area: nav; display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; font-size: var(--t-base); }
   .footer-nav a:hover { color: var(--lavender); }
   .socials { grid-area: socials; display: flex; gap: 12px; }
-  .socials a { width: 44px; height: 44px; border: 1px solid var(--line-2); border-radius: 50%; display: grid; place-items: center; transition: border-color .25s, box-shadow .25s; }
-  .socials a:hover { border-color: var(--lavender); box-shadow: var(--glow); }
-  .socials svg { width: 18px; height: 18px; }
+  .socials a { width: 44px; height: 44px; border: 1.5px solid transparent; background: linear-gradient(#0a0b14, #0a0b14) padding-box, var(--rim) border-box; border-radius: 50%; display: grid; place-items: center; transition: box-shadow .25s; }
+  .socials a:hover { box-shadow: 0 0 22px #7d6cff; }
+  .socials :global(svg) { width: 18px; height: 18px; }
   .copyright { grid-area: copy; text-align: right; font-size: var(--t-xs); letter-spacing: .1em; color: var(--muted); line-height: 1.7; }
   .legal { border-top: 1px solid var(--line); font-size: var(--t-xs); color: var(--muted); }
   .legal-row { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; padding-block: 20px; line-height: 1.7; }
