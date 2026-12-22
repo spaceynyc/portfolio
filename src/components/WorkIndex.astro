@@ -22,7 +22,10 @@ const covers = [...all.slice(-mid), ...all.slice(0, -mid)];
       {covers.map((p) => (
         <li data-id={p.id} data-start={p === all[0] ? '' : undefined}>
           <a class="flow-card" href={`/work/${p.id}/`} tabindex="-1" aria-label={p.data.title} style={`--project-color:${p.data.color}`}>
-            <span class="flow-face"><Cover project={p} eager={p.data.order <= 3} /></span>
+            <span class="flow-face">
+              <span class="flow-pane"><Cover project={p} eager={p.data.order <= 3} /></span>
+              <span class="flow-pane flow-mirror" aria-hidden="true"><Cover project={p} eager={p.data.order <= 3} /></span>
+            </span>
           </a>
         </li>
       ))}
@@ -74,9 +77,12 @@ const covers = [...all.slice(-mid), ...all.slice(0, -mid)];
   .flow:focus-visible { outline-offset: -4px; }
   .flow li { flex: none; width: var(--step); aspect-ratio: auto; height: calc(var(--card) * .625); position: relative; scroll-snap-align: center; }
   .flow-card { position: absolute; left: 50%; top: 0; width: var(--card); height: 100%; margin-left: calc(var(--card) / -2); display: block; border-radius: 14px; }
-  .flow-face { -webkit-box-reflect: below 3px linear-gradient(transparent 70%, #ffffff52); display: block; height: 100%; border-radius: inherit; overflow: hidden; border: 1.5px solid transparent; background: linear-gradient(#07080d, #07080d) padding-box, var(--rim) border-box; position: relative; }
-  .flow-face > :global(img), .flow-face > :global(.cover) { width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 12px; }
-  .flow-face::after { content: ''; position: absolute; inset: 0; border-radius: 12px; background: linear-gradient(112deg, #ffffff2e, #ffffff0a 26%, transparent 26.4%); pointer-events: none; }
+  .flow-face { display: block; height: 100%; position: relative; }
+  .flow-pane { display: block; height: 100%; border-radius: 14px; overflow: hidden; border: 1.5px solid transparent; background: linear-gradient(#07080d, #07080d) padding-box, var(--rim) border-box; position: relative; }
+  /* The reflection is a flipped copy. -webkit-box-reflect with a fade looks the same but costs about 13 ms of layout per cover. */
+  .flow-mirror { position: absolute; inset: calc(100% + 3px) 0 auto; transform: scaleY(-1); mask: linear-gradient(transparent 70%, #ffffff52); pointer-events: none; }
+  .flow-pane > :global(img), .flow-pane > :global(.cover) { width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 12px; }
+  .flow-pane::after { content: ''; position: absolute; inset: 0; border-radius: 12px; background: linear-gradient(112deg, #ffffff2e, #ffffff0a 26%, transparent 26.4%); pointer-events: none; }
   @supports (animation-timeline: view(inline)) {
     /* Longhands on purpose: the CSS minifier folds a timeline into `animation`, which browsers reject */
     .flow li, .flow-card { animation-timing-function: linear; animation-fill-mode: both; animation-timeline: --cover; }

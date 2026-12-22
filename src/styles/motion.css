@@ -43,7 +43,7 @@ html[data-intro='out'] {
 /* ---------- Pointer light (values from lib/motion.ts) ---------- */
 .pill, .round-arrow { translate: calc(var(--mx, 0) * 5px) calc(var(--my, 0) * 4px); --rim: linear-gradient(var(--rim-a, 115deg), #fff 0%, #8f92b8 18%, #3a3b52 38%, #6a6fd8 58%, #e6e4ff 78%, #7a7c9c 100%); }
 .flow-face { transform: perspective(1300px) rotateX(calc(var(--my, 0) * -3.5deg)) rotateY(calc(var(--mx, 0) * 4.5deg)); transition: transform .5s var(--ease-out); }
-.flow-face::after { translate: calc(var(--mx, 0) * 5%) 0; scale: 1.12; transition: translate .5s var(--ease-out); }
+.flow-pane::after { translate: calc(var(--mx, 0) * 5%) 0; scale: 1.12; transition: translate .5s var(--ease-out); }
 .lettering canvas, .chrome-word canvas { transition: filter .9s; }
 [data-lit] > canvas { filter: drop-shadow(0 0 14px #8b7bffcc); }
 
