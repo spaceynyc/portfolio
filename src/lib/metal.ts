@@ -1,5 +1,6 @@
 // Liquid black chrome behind the Lab. Follows the pointer; pauses off-screen; one still frame under reduced motion.
 import { STUDIO, reducedMotion } from './chrome';
+import { pace } from './motion';
 
 const FRAG = `precision highp float;
 uniform vec2 res, mouse; uniform float time, press;
@@ -53,7 +54,7 @@ export function mountMetal(canvas: HTMLCanvasElement) {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
   const loop = (now: number) => {
-    const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
+    const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt * (1 + pace.v * 9);
     const k = 1 - Math.exp(-dt * 5);
     x += (mx - x) * k; y += (my - y) * k; press += (on - press) * k * 0.5;
     draw(); frame = requestAnimationFrame(loop);

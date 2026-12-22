@@ -38,6 +38,17 @@ vec3 chromeType(vec4 relief, vec2 at, float turn){
   c = mix(c, c * holo(at.x * 0.55 + n.y * 0.35 + turn * 0.4) * 1.35, 0.30 + 0.55 * rim);
   return c;
 }
+// How lettering switches on: a hot filament runs down the middle of each stroke, then swells into chrome.
+// k = seconds since this spot was lit. From 1.4 on it returns the chrome untouched.
+vec4 ignite(vec4 relief, vec3 chrome, float k){
+  float grow = smoothstep(0.28, 1.25, k); grow = 1.0 - (1.0 - grow) * (1.0 - grow);
+  float depth = 1.0 - sqrt(max(0.0, 1.0 - relief.z * relief.z)); // 0 at the edge, near 1 on the centre line
+  float edge = mix(0.46, -0.16, grow);
+  float heat = (1.0 - grow) * (1.0 - grow);
+  vec3 c = mix(chrome, vec3(1.7, 1.75, 2.7), heat);
+  c += vec3(0.9, 0.95, 1.5) * exp(-pow((k - 0.95) * 5.0, 2.0)) * (1.0 - smoothstep(1.2, 1.4, k));
+  return vec4(c, relief.a * smoothstep(0.0, 0.10, k) * smoothstep(edge, edge + 0.16, depth));
+}
 `;
 
 /**

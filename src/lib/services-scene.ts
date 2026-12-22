@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { ringMaterial, starGeometry, starMaterial } from './sculpture';
 import { reducedMotion } from './chrome';
+import { pace } from './motion';
 
 export function mountServices(host: HTMLElement, slots: HTMLElement[]) {
   const reduced = reducedMotion();
@@ -69,24 +70,28 @@ export function mountServices(host: HTMLElement, slots: HTMLElement[]) {
       p.g.position.set(r.left + r.width / 2 - b.left - w / 2, p.y, 0);
     });
   };
-  let t = 0, last = 0, frame = 0;
+  let t = 0, last = 0, frame = 0, seen = reduced ? -9 : Infinity; // seen: when the row first came properly into view
   const draw = () => {
     shared.uTime.value = t; uHead.value = (t * 0.05) % 1;
     const top = host.getBoundingClientRect().top / innerHeight;
+    if (top < 0.72) seen = Math.min(seen, t);
     shared.uTurn.value = top * 1.1 + Math.sin(t * 0.3) * 0.2;
     pieces.forEach((p, i) => {
-      p.g.scale.setScalar(p.size * (1 + p.hover * 0.10));
+      // Each one spins up out of a point of light, one after the other.
+      const born = 1 - (1 - THREE.MathUtils.clamp((t - seen - i * 0.16) / 1.5, 0, 1)) ** 4, whirl = (1 - born) * -5;
+      p.g.visible = born > 0;
+      p.g.scale.setScalar(p.size * born * (1 + p.hover * 0.10));
       p.g.position.y = p.y + Math.sin(t * 0.8 + i * 1.6) * 6;
       const id = p.slot.dataset.piece;
-      if (id === 'experience') { p.g.rotation.y = Math.sin(t * 0.3) * 0.08; ride(p.clock, p.g.rotation.y); }
-      else if (id === 'digital') { p.g.rotation.set(-0.32, 0.30 + Math.sin(t * 0.35) * 0.12, 0.20); fold(p.clock); }
-      else p.g.rotation.set(Math.sin(t * 0.5 + i) * 0.12, Math.sin(t * 0.45 + i * 1.3) * 0.42 + p.spin, 0);
+      if (id === 'experience') { p.g.rotation.y = Math.sin(t * 0.3) * 0.08 + whirl; ride(p.clock, p.g.rotation.y); }
+      else if (id === 'digital') { p.g.rotation.set(-0.32, 0.30 + Math.sin(t * 0.35) * 0.12 + whirl, 0.20); fold(p.clock); }
+      else p.g.rotation.set(Math.sin(t * 0.5 + i) * 0.12, Math.sin(t * 0.45 + i * 1.3) * 0.42 + p.spin + whirl, 0);
     });
     renderer.render(scene, camera);
   };
   const loop = (now: number) => {
     const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
-    pieces.forEach((p) => { p.hover += (p.on - p.hover) * (1 - Math.exp(-dt * 6)); p.spin += p.hover * dt * 2.2; p.clock += dt * (1 + p.hover * 1.6); });
+    pieces.forEach((p) => { p.hover += (p.on - p.hover) * (1 - Math.exp(-dt * 6)); p.spin += p.hover * dt * 2.2; p.clock += dt * (1 + p.hover * 1.6 + pace.v * 4); p.spin += pace.v * dt * 5; });
     draw(); frame = requestAnimationFrame(loop);
   };
   layout(); draw();

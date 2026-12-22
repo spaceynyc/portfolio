@@ -1,4 +1,5 @@
 @import './tokens.css';
+@import './motion.css';
 
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
@@ -56,7 +57,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   background: linear-gradient(180deg, #171826, #07080d 55%) padding-box, var(--rim) border-box;
   font-size: var(--t-sm); letter-spacing: 0.06em; white-space: nowrap;
   box-shadow: -10px 0 26px -12px #5b6cffaa, 10px 0 26px -12px #a06bffaa;
-  transition: box-shadow .3s, transform .3s var(--ease-out), filter .3s;
+  transition: box-shadow .3s, transform .3s var(--ease-out), translate .3s var(--ease-out), filter .3s;
 }
 .pill:hover { box-shadow: -10px 0 34px -8px #5b6cff, 10px 0 34px -8px #a06bff; transform: translateY(-1px); filter: brightness(1.15); }
 .pill:active { transform: scale(.98); }
@@ -70,7 +71,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .round-arrow {
   width: 52px; height: 52px; border-radius: 50%; border: 1.5px solid transparent;
   background: linear-gradient(180deg, #171826, #07080d 55%) padding-box, var(--rim) border-box;
-  display: grid; place-items: center; transition: box-shadow .3s, transform .3s var(--ease-out);
+  display: grid; place-items: center; transition: box-shadow .3s, transform .3s var(--ease-out), translate .3s var(--ease-out);
 }
 .round-arrow:hover { box-shadow: 0 0 26px -2px #7d6cff; }
 .round-arrow:active { transform: scale(.95); }

@@ -14,7 +14,7 @@ const year = new Date().getFullYear();
       <a href={site.x} target="_blank" rel="noopener noreferrer" aria-label="X"><Icons name="x" /></a>
       <a href={`mailto:${site.email}`} aria-label="Email"><Icons name="mail" /></a>
     </div>
-    <p class="copyright">© {year} {site.person}<br />All rights reserved.</p>
+    <p class="copyright">© {year} {site.person}<br />All rights reserved.<br /><a class="replay" href="/?intro">Replay the intro</a></p>
   </div>
   <div class="legal">
     <div class="container legal-row">
@@ -47,6 +47,8 @@ const year = new Date().getFullYear();
   .socials a:hover { box-shadow: 0 0 22px #7d6cff; }
   .socials :global(svg) { width: 18px; height: 18px; }
   .copyright { grid-area: copy; text-align: right; font-size: var(--t-xs); letter-spacing: .1em; color: var(--muted); line-height: 1.7; }
+  .replay { color: var(--ink-2); display: inline-block; padding-block: 6px; } .replay:hover { color: var(--lavender); }
+  @media (prefers-reduced-motion: reduce) { .replay { display: none; } }
   .legal { border-top: 1px solid var(--line); font-size: var(--t-xs); color: var(--muted); }
   .legal-row { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; padding-block: 20px; line-height: 1.7; }
   .legal a { text-decoration: underline; text-underline-offset: 3px; }

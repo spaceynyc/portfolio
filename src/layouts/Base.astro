@@ -35,6 +35,21 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <link rel="preload" href="/assets/Neuropol.otf" as="font" type="font/otf" crossorigin />
     <link rel="preload" href="/assets/Inter.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="sitemap" href="/sitemap-index.xml" />
+    {Astro.url.pathname === '/' && (
+      <script is:inline>
+        // Decide before first paint whether the intro plays: once per session, never on a deep link or with reduced motion.
+        // /?intro always replays it. If the 3D has not started within 6 s, the page simply appears.
+        (() => {
+          const root = document.documentElement, ask = new URLSearchParams(location.search).has('intro');
+          let seen;
+          try { seen = sessionStorage.getItem('intro'); sessionStorage.setItem('intro', '1'); } catch {}
+          if (ask) history.replaceState(null, '', '/');
+          if (matchMedia('(prefers-reduced-motion: reduce)').matches || (!ask && (seen || location.hash))) return;
+          root.dataset.intro = 'on';
+          setTimeout(() => { if (root.dataset.intro === 'on') root.dataset.intro = 'out'; }, 6000);
+        })();
+      </script>
+    )}
     <slot name="head" />
   </head>
   <body class={bodyClass}>
@@ -55,6 +70,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <main id="main"><slot /></main>
     {!noChrome && <Footer />}
     <script>
+      import { mountMotion } from '../lib/motion';
+      mountMotion();
       const words = [...document.querySelectorAll<HTMLElement>('[data-chrome]')];
       if (words.length) Promise.all([import('../lib/chrome-type'), document.fonts.ready]).then(([m]) => m.mountChromeType(words));
     </script>

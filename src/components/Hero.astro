@@ -20,13 +20,15 @@ import { site } from '../data/site';
       <p class="hero-motto" aria-hidden="true">A<br />brighter<br />tomorrow.<br />together.</p>
     </div>
   </div>
+  <!-- Any click, key or scroll skips, so this needs no script of its own -->
+  <button class="skip-intro" type="button">Skip intro</button>
 </section>
 
 <style>
   .hero { position: relative; margin-top: calc(-1 * var(--header-h)); min-height: max(100svh, 640px); display: grid; isolation: isolate; }
   .hero-stage { position: absolute; inset: 0; z-index: -1; overflow: clip; background: radial-gradient(60% 60% at 66% 38%, #26263a, transparent 70%), var(--bg); }
   .hero-stage::after { content: ''; position: absolute; inset: auto 0 0; height: 34%; background: linear-gradient(transparent, #050607b3 55%, var(--bg)); }
-  .hero-stage :global(canvas) { position: absolute; inset: 0; width: 100% !important; height: 100% !important; animation: stage-in .8s both; }
+  .hero-stage :global(canvas) { position: absolute; inset: 0; width: 100% !important; height: 100% !important; animation: stage-in .3s both; }
   .hero-stage[data-poster] { background: url('/assets/hero-poster.webp') center / cover, var(--bg); }
   @keyframes stage-in { from { opacity: 0; } }
 
@@ -59,6 +61,7 @@ import { site } from '../data/site';
       console.warn('Hero scene unavailable, showing the still.', err);
       stage.replaceChildren();
       stage.dataset.poster = '';
+      if (document.documentElement.dataset.intro) document.documentElement.dataset.intro = 'out';
     }
   };
   start();

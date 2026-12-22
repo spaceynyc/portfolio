@@ -3,7 +3,7 @@
 import { STUDIO, paint, reducedMotion, svgRelief } from './chrome';
 
 const MAX_W = 2048, MAX_H = 768, PAD = 6;
-type Item = { el: HTMLElement; canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D; tex?: WebGLTexture; w: number; h: number; dpr: number; near: boolean };
+type Item = { el: HTMLElement; canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D; tex?: WebGLTexture; w: number; h: number; dpr: number; near: boolean; order: number; lit?: number };
 
 export function mountChromeType(els: HTMLElement[]) {
   const glc = Object.assign(document.createElement('canvas'), { width: MAX_W, height: MAX_H });
@@ -12,13 +12,13 @@ export function mountChromeType(els: HTMLElement[]) {
   const shader = (type: number, src: string) => { const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s); return s; };
   const prog = gl.createProgram()!;
   gl.attachShader(prog, shader(gl.VERTEX_SHADER, 'attribute vec2 p; varying vec2 uv; void main(){ uv = p * 0.5 + 0.5; gl_Position = vec4(p, 0.0, 1.0); }'));
-  gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, `precision highp float; varying vec2 uv; uniform sampler2D tex; uniform vec4 box; uniform float turn;
+  gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, `precision highp float; varying vec2 uv; uniform sampler2D tex; uniform vec4 box; uniform float turn, k;
     ${STUDIO}
     void main(){
       vec4 rel = texture2D(tex, vec2(uv.x, 1.0 - uv.y));
-      vec3 c = chromeType(rel, box.xy + (uv - 0.5) * box.zw, turn);
-      c = pow(1.0 - exp(-c * 1.35), vec3(0.62));
-      gl_FragColor = vec4(c * rel.a, rel.a);
+      vec4 o = ignite(rel, chromeType(rel, box.xy + (uv - 0.5) * box.zw, turn), k - uv.x * 0.35);
+      vec3 c = pow(1.0 - exp(-o.rgb * 1.35), vec3(0.62));
+      gl_FragColor = vec4(c * o.a, o.a);
     }`));
   gl.linkProgram(prog);
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
@@ -27,7 +27,8 @@ export function mountChromeType(els: HTMLElement[]) {
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   const loc = gl.getAttribLocation(prog, 'p');
   gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-  const uBox = gl.getUniformLocation(prog, 'box'), uTurn = gl.getUniformLocation(prog, 'turn');
+  const uBox = gl.getUniformLocation(prog, 'box'), uTurn = gl.getUniformLocation(prog, 'turn'), uK = gl.getUniformLocation(prog, 'k');
+  const still = reducedMotion(), DONE = 1.8; // seconds until the last letter of a word has settled
 
   const build = (it: Item) => {
     const { el } = it, svg = el.querySelector('svg'), w = el.offsetWidth, h = el.offsetHeight;
@@ -54,30 +55,36 @@ export function mountChromeType(els: HTMLElement[]) {
   };
 
   let mx = 0, my = 0, sx = 0, sy = 0, frame = 0;
-  const draw = () => {
+  const draw = (now: number) => {
     frame = 0;
+    let lighting = false;
     sx += (mx - sx) * 0.12; sy += (my - sy) * 0.12;
     for (const it of items) {
       if (!it.near || !it.tex) continue;
       const r = it.canvas.getBoundingClientRect();
       if (r.bottom < -40 || r.top > innerHeight + 40) continue;
+      // The first time a word is properly on screen it is switched on, in reading order. See ignite() in chrome.ts.
+      if (it.lit === undefined && (still || r.top + r.height / 2 < innerHeight * 0.88)) it.lit = now + it.order * 110;
+      const k = still ? 9 : it.lit === undefined ? -1 : (now - it.lit) / 1000, busy = k < DONE;
+      if (it.lit !== undefined) { lighting ||= busy; it.el.toggleAttribute('data-lit', busy); }
       gl.viewport(0, 0, it.w, it.h);
       gl.bindTexture(gl.TEXTURE_2D, it.tex);
       gl.uniform4f(uBox, ((r.left + r.width / 2) / innerWidth) * 2 - 1, 1 - ((r.top + r.height / 2) / innerHeight) * 2 + sy * 0.35, (r.width / innerWidth) * 2, (r.height / innerHeight) * 2);
       gl.uniform1f(uTurn, sx * 0.7 + (r.top / innerHeight) * 0.9);
+      gl.uniform1f(uK, k);
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       it.ctx.clearRect(0, 0, it.w, it.h);
       it.ctx.drawImage(glc, 0, MAX_H - it.h, it.w, it.h, 0, 0, it.w, it.h);
     }
-    if (Math.abs(mx - sx) + Math.abs(my - sy) > 0.004) kick();
+    if (lighting || Math.abs(mx - sx) + Math.abs(my - sy) > 0.004) kick();
   };
   const kick = () => { frame ||= requestAnimationFrame(draw); };
 
   const items: Item[] = els.map((el) => {
     const canvas = document.createElement('canvas');
     canvas.setAttribute('aria-hidden', 'true');
-    return { el, canvas, ctx: canvas.getContext('2d')!, w: 0, h: 0, dpr: 1, near: false };
+    return { el, canvas, ctx: canvas.getContext('2d')!, w: 0, h: 0, dpr: 1, near: false, order: [...el.parentElement!.children].filter((c) => 'chrome' in (c as HTMLElement).dataset).indexOf(el) };
   });
   const of = new Map(items.map((i) => [i.el as Element, i]));
   const io = new IntersectionObserver((es) => {
@@ -95,7 +102,7 @@ export function mountChromeType(els: HTMLElement[]) {
   });
   items.forEach((i) => { io.observe(i.el); ro.observe(i.el); });
   addEventListener('scroll', kick, { passive: true });
-  if (!reducedMotion()) addEventListener('pointermove', (e) => {
+  if (!still) addEventListener('pointermove', (e) => {
     if (e.pointerType === 'touch') return;
     mx = (e.clientX / innerWidth) * 2 - 1; my = (e.clientY / innerHeight) * 2 - 1; kick();
   }, { passive: true });

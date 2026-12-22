@@ -51,10 +51,11 @@ void main(){
   #include <colorspace_fragment>
 }`);
 
-/** Orbit ring. uHead (0..1) is where the light comet sits on it. */
-export const ringMaterial = (shared: Shared, uHead = { value: 0 }, gain = 1) => material(shared, /* glsl */ `
-uniform float uHead; uniform float uGain;
+/** Orbit ring. uHead (0..1) is where the light comet sits on it; uDraw (0..1) is how much of the lap behind it exists yet. */
+export const ringMaterial = (shared: Shared, uHead = { value: 0 }, gain = 1, uDraw = { value: 1 }) => material(shared, /* glsl */ `
+uniform float uHead; uniform float uGain; uniform float uDraw;
 void main(){
+  if (fract(uHead - vUv.x) > uDraw) discard;
   vec3 n = normalize(vN), v = eye(), r = spin(reflect(v, n), uTurn);
   float f = 1.0 - abs(dot(n, v));
   float tail = pow(fract(vUv.x - uHead), 7.0) + pow(fract(uHead - vUv.x), 40.0);
@@ -63,22 +64,29 @@ void main(){
   gl_FragColor = vec4(c * uGain, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
-}`, { uHead, uGain: { value: gain } });
+}`, { uHead, uDraw, uGain: { value: gain } });
 
 /**
  * Black-chrome cubes that reflect the studio, each other and the orbit ring.
  * Reflections are traced against the cubes as boxes, so the pile reads as one solid object.
+ * uPower dims the studio, uDraw hides the undrawn ring, and uComet/uHot is the intro's flying light.
  */
 export const cubeMaterial = (shared: Shared, uniforms: Record<string, THREE.IUniform>, count: number) => material(shared, /* glsl */ `
 uniform mat4 uInv[${count}]; uniform mat4 uRingInv; uniform float uRingR; uniform float uHead;
+uniform float uDraw; uniform float uPower; uniform float uHot; uniform vec3 uComet;
 float ringGlow(vec3 o, vec3 d, float far){
   vec3 a = (uRingInv * vec4(o, 1.0)).xyz, b = (uRingInv * vec4(d, 0.0)).xyz;
   float t = -a.z / b.z;
   if (t < 0.0 || t > far) return 0.0;
-  float e = abs(length(a.xy + b.xy * t) - uRingR);
-  return (1.0 - smoothstep(0.03, 0.10, e)) + 0.20 * exp(-e * 5.0);
+  vec2 h = a.xy + b.xy * t;
+  float e = abs(length(h) - uRingR), back = fract(uHead - atan(h.y, h.x) / 6.28318);
+  return ((1.0 - smoothstep(0.03, 0.10, e)) + 0.20 * exp(-e * 5.0)) * step(back, uDraw) * (1.0 + uHot * 3.0 * exp(-back * 9.0));
 }
-vec3 look(vec3 o, vec3 d){ return studio(spin(d, uTurn)); }
+vec3 comet(vec3 o, vec3 d){
+  vec3 l = uComet - o; float far = length(l), k = max(0.0, dot(d, l / far));
+  return vec3(0.85, 0.88, 1.35) * uHot * (pow(k, 260.0) * 9.0 + pow(k, 14.0) * 0.30) / (0.6 + far * far * 0.16);
+}
+vec3 look(vec3 o, vec3 d){ return studio(spin(d, uTurn)) * uPower + comet(o, d); }
 void main(){
   vec3 n = normalize(vN), v = eye(), r = reflect(v, n);
   float fres = 0.42 + 0.58 * pow(1.0 - max(0.0, -dot(n, v)), 3.0);
